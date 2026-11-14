@@ -12,11 +12,22 @@ serializer = URLSafeTimedSerializer(
     profile.secret_key
 )
 
+def check_image_type(image_type):
+    match image_type:
+        case "image/jpeg":
+            return "jpeg"
+
+        case "image/png":
+            return "png"
+
+        case _:
+            return "Not Supported"
+
 @profile.route("/verify_email_change/<token>")
 def verify_email_change(token):
     try:
         email = serializer.loads(
-                token=token,
+                token,
                 salt="email-verification-change",
                 max_age=3600
             )
@@ -25,7 +36,7 @@ def verify_email_change(token):
         conn = connect_database("users.db")
         c = conn.cursor()
 
-        c.execute("UPDATE TABLE users SET email = ? WHERE user_id = ?", (email, session["user_id"])) # Change email 
+        c.execute("UPDATE users SET email = ? WHERE user_id = ?", (email, session["user_id"])) # Change email 
         conn.commit()
         conn.close()
 
@@ -80,7 +91,28 @@ def change_profile_info():
 
     # Change or add an avatar
     if avatar:
-        print("PHOTO")
+        file_type = avatar.content_type
+
+        if file_type.startswith("image/"):
+            image_type = check_image_type(file_type)
+            if image_type == "Not Supported":
+                flash("Image type is not supported. Supported: png, jpeg.", "error")
+
+            else:
+                # Save image to db
+                conn = connect_database("users.db")
+                c = conn.cursor()
+
+                blob_data = avatar.read()
+
+                c.execute("UPDATE users SET avatar_photo = ?, avatar_photo_type = ?", (blob_data, image_type))
+                conn.commit()
+                conn.close()
+
+                session["avatar"] = blob_data
+                session["avatar_type"] = image_type
+        else:
+            flash("File type should be image!", "error")    
     
     # Change email
     if email:
@@ -99,7 +131,7 @@ def change_profile_info():
                 
         # Verification url with the whole route (.../verify_email_change/...)
         verification_url = url_for("profile.verify_email_change", token=token, _external=True)
-
+        flash("Verification link has been sent. Please check your inbox.", "success")
         r = send_verification_email(email, verification_url)
 
         print(r)

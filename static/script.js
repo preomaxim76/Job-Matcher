@@ -2,9 +2,9 @@ const isMobileScreen = window.innerWidth <= 1024;
 let path = window.location.pathname;
 
 // *Flash closing
-function closeMessage()
+function closeMessage(flash)
 {
-    document.querySelector(".flash").style.display='none';
+    flash.style.display = 'none';
 }
 
 // *Navigation

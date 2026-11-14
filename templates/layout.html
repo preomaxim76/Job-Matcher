@@ -15,9 +15,11 @@
         {% block header %}{% endblock %}
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                {% for category, message in messages %}
-                    <p class="flash flash-{{ category }}">{{ message }}<span><img onclick="closeMessage()" width="60%" src="/static/images/close.png"></span></p>
-                {% endfor %}
+                <div class="flashes">
+                    {% for category, message in messages %}
+                        <p class="flash flash-{{ category }}">{{ message }}<span><img onclick="closeMessage(this.closest('.flash'))" width="60%" src="/static/images/close.png"></span></p>
+                    {% endfor %}
+                </div>
             {% endif %}
         {% endwith %}
 
