@@ -187,3 +187,14 @@ function addPhoto()
 {
     console.log("Pressed")
 }
+
+if (path.endsWith("/settings"))
+{
+    let avatarName = document.querySelector(".avatar_photo_name");
+    const avatarNameLength = avatarName.textContent.trim().length;
+    if (avatarNameLength > 13)
+    {
+        avatarName.textContent = avatarName.textContent.slice(0, 10) + "... . " + avatarName.textContent.slice(-3);
+    }
+    console.log(avatarNameLength)
+}

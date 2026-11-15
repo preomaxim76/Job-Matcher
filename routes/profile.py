@@ -1,9 +1,10 @@
-from flask import Blueprint, render_template, request, redirect, session, flash, url_for
+from flask import Blueprint, render_template, request, redirect, session, flash, url_for, Response
 from database.db import connect_database
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
 import os
 import requests
 from routes.auth import send_verification_email
+from extensions import login_required
 
 profile = Blueprint("profile", __name__)
 profile.secret_key = os.environ["SESSION_KEY"]
@@ -13,17 +14,32 @@ serializer = URLSafeTimedSerializer(
 )
 
 def check_image_type(image_type):
-    match image_type:
-        case "image/jpeg":
-            return "jpeg"
+    if image_type in ["image/jpeg", "image/png"]:
+        return True
+    else:
+        return "Not Supported"
+    
+@profile.route("/get_avatar_image")
+@login_required
+def get_image():
+    conn = connect_database("users.db")
+    c = conn.cursor()
+    blob_data = c.execute("SELECT avatar_photo FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
+    file_type = c.execute("SELECT avatar_photo_type FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
+    conn.close()
+    return Response(blob_data, mimetype=file_type)  
 
-        case "image/png":
-            return "png"
+def get_avatar_name():
+    conn = connect_database("users.db")
+    c = conn.cursor()
 
-        case _:
-            return "Not Supported"
+    name = c.execute("SELECT avatar_photo_name FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
+    conn.close()
+
+    return name
 
 @profile.route("/verify_email_change/<token>")
+@login_required
 def verify_email_change(token):
     try:
         email = serializer.loads(
@@ -55,10 +71,12 @@ def verify_email_change(token):
         return redirect("/settings")
 
 @profile.route("/settings")
+@login_required
 def settings():
-    return render_template("settings.html", show_nav=True)
+    return render_template("settings.html", show_nav=True, avatar_name=get_avatar_name())
 
 @profile.route("/logout", methods=["POST"])
+@login_required
 def logout():
     button_value = request.form.get("logout_answer")
 
@@ -70,6 +88,7 @@ def logout():
     return redirect("/landing_page")
 
 @profile.route("/change_profile_info", methods=["POST"])
+@login_required
 def change_profile_info():
     username = request.form.get("username")
     email = request.form.get("email")
@@ -92,6 +111,7 @@ def change_profile_info():
     # Change or add an avatar
     if avatar:
         file_type = avatar.content_type
+        file_name = avatar.filename
 
         if file_type.startswith("image/"):
             image_type = check_image_type(file_type)
@@ -105,12 +125,9 @@ def change_profile_info():
 
                 blob_data = avatar.read()
 
-                c.execute("UPDATE users SET avatar_photo = ?, avatar_photo_type = ?", (blob_data, image_type))
+                c.execute("UPDATE users SET avatar_photo = ?, avatar_photo_type = ?, avatar_photo_name = ?", (blob_data, file_type, file_name))
                 conn.commit()
                 conn.close()
-
-                session["avatar"] = blob_data
-                session["avatar_type"] = image_type
         else:
             flash("File type should be image!", "error")    
     

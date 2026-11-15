@@ -38,10 +38,8 @@
                     </div>
                 </div>
 
-                <div id="right-username">
-                    <img src="static/images/default_profile_avatar.png">
-                    <a class="settings_link_username" href="/settings"><p id="username">{{ session["username"] }}</p></a>
-                </div>
+                    
+                <a class="settings_link" href="/settings"><img class="avatar_image" src="{{ url_for('profile.get_image') }}"></a>
             </nav>
         {% endif %}
 

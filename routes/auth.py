@@ -6,13 +6,11 @@ from extensions import oauth
 from database.db import connect_database # Connect database
 from datetime import datetime
 import bcrypt
-#import resend
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 import requests
 
 auth = Blueprint("auth", __name__)
 auth.secret_key = os.environ["SESSION_KEY"]
-
 load_dotenv()
 
 serializer = URLSafeTimedSerializer(
@@ -209,7 +207,11 @@ def register():
         # Hash password to keep it secret in the database
         hashed_password = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
 
-        c.execute("INSERT INTO users (email, password, created_at, username) VALUES (?, ?, ?, ?)", (email, hashed_password, time, username))
+        # Avatar photo
+        with open("static/images/default_profile_avatar.png", "rb") as file:
+            raw_image_data = file.read()
+
+        c.execute("INSERT INTO users (email, password, created_at, username, avatar_photo, avatar_photo_type, avatar_photo_name) VALUES (?, ?, ?, ?, ?, ?, ?)", (email, hashed_password, time, username, raw_image_data, "png", "default.png"))
         conn.commit()
         
         session["user_id"] = c.execute("SELECT user_id FROM users WHERE email = ?", (email, )).fetchone()[0]

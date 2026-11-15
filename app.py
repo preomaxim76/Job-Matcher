@@ -8,18 +8,10 @@ from routes.jobs import jobs
 from routes.profile import profile
 from services.groq_service import groq_service
 
-from extensions import oauth
+from extensions import oauth, login_required
 
 load_dotenv()
 
-# Decorator function
-def login_required(function):
-    @wraps(function)
-    def decorated_function(*args, **kwargs):
-        if session.get("user_id") is None and session.get("google_id") is None:
-            return redirect("/landing_page")
-        return function(*args, **kwargs)
-    return decorated_function
 
 app = Flask(__name__)
 # To use flask's sessions
