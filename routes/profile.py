@@ -47,7 +47,9 @@ def verify_email_change(token):
                 salt="email-verification-change",
                 max_age=3600
             )
-        flash("Your email has been successfully verified.", "success")
+
+        
+        flash("Your email has been successfully changed!", "success")
 
         conn = connect_database("users.db")
         c = conn.cursor()
@@ -73,7 +75,12 @@ def verify_email_change(token):
 @profile.route("/settings")
 @login_required
 def settings():
-    return render_template("settings.html", show_nav=True, avatar_name=get_avatar_name())
+    conn = connect_database("users.db")
+    c = conn.cursor()
+    username = c.execute("SELECT username FROM users WHERE user_id = ?", (session["user_id"], )).fetchone()[0]
+    email = c.execute("SELECT email FROM users WHERE user_id = ?", (session["user_id"], )).fetchone()[0]
+    conn.close()
+    return render_template("settings.html", show_nav=True, avatar_name=get_avatar_name(), username=username, email_address=email)
 
 @profile.route("/logout", methods=["POST"])
 @login_required
@@ -108,6 +115,8 @@ def change_profile_info():
         session["username"] = username
         conn.commit()
 
+        flash("Your username has been changed!", "success")
+
     # Change or add an avatar
     if avatar:
         file_type = avatar.content_type
@@ -127,12 +136,19 @@ def change_profile_info():
 
                 c.execute("UPDATE users SET avatar_photo = ?, avatar_photo_type = ?, avatar_photo_name = ?", (blob_data, file_type, file_name))
                 conn.commit()
-                conn.close()
+
+                flash("Your avatar has been saved!", "success")
         else:
             flash("File type should be image!", "error")    
     
     # Change email
     if email:
+        google_id = c.execute("SELECT google_id FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
+
+        if google_id:
+            flash("Email can't be changed, because you've registered with google.", "error")
+            return redirect("/settings")
+
         if not email.endswith("@gmail.com"):
             flash("Email is not valid. Please enter a valid one.", "error")
             conn.close()
@@ -156,5 +172,5 @@ def change_profile_info():
     conn.close()
     print(request.files)
 
-    flash("Your changes have been saved!", "success")
+    
     return redirect("/settings")

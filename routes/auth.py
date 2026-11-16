@@ -46,7 +46,7 @@ def send_verification_email(user_email, ver_link):
             {"email": user_email}
         ],
         "subject": "Verify your email for Job Matcher",
-        "htmlContent": f'<p>Click <a href="{ver_link}">here</a> to verify your email.</p>'
+        "htmlContent": f'<p>Hello! This is Job Matcher. If it was you, please follow this link <a href="{ver_link}">Verify Email</a> to verify your email.</p>'
     }
 
     response = requests.post(url, json=payload, headers=headers)
@@ -122,7 +122,10 @@ def login():
 def google_callback():
     time = datetime.now()
     # Gives google code in exchange for token
-    token = google.authorize_access_token()
+    try:
+        token = google.authorize_access_token()
+    except:
+        return redirect("/landing_page")
     user = token["userinfo"]    
 
     conn = connect_database("users.db")
@@ -146,9 +149,13 @@ def google_callback():
         
     # User has to be added
     else:
-        c.execute("INSERT INTO users (email, google_id, created_at, username) VALUES (?, ?, ?, ?)", (user["email"], user["sub"], time, user["name"]))
-        conn.commit()
+        # Avatar photo
+        with open("static/images/default_profile_avatar.png", "rb") as file:
+            raw_image_data = file.read()
 
+        c.execute("INSERT INTO users (email, created_at, username, avatar_photo, avatar_photo_type, avatar_photo_name, google_id) VALUES (?, ?, ?, ?, ?, ?, ?)", (user["email"], time, user["name"], raw_image_data, "png", "default.png", user["sub"]))
+        conn.commit()
+        
         session["user_id"] = c.execute("SELECT user_id FROM users WHERE email = ?", (user["email"],)).fetchone()[0]
         flash("You have successfully registered!", "success")
         

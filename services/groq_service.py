@@ -24,7 +24,16 @@ def ai_chat():
             "message": "Hello! I'm Matchy, your personal AI assistant. What can I help you with?"
         }
 
-        settings = """
+        conn = connect_database("users.db")
+        c = conn.cursor()
+
+        username = c.execute("SELECT username FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
+        email = c.execute("SELECT email FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
+        created_at = c.execute("SELECT created_at FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
+        # TODO: Add more: preferences, etc.
+
+        conn.close()
+        settings = f"""
             You are Job Matcher’s AI assistant. Your purpose is to help users find suitable jobs, understand job opportunities, and navigate the job-search process.
 
             ### Communication Style
@@ -53,6 +62,11 @@ def ai_chat():
             - Never pressure users into taking actions.
             - Don't pretend to be human.
             - If a request is unrelated to job searching, still try to help when possible.
+
+            ### Information about the user
+            - Username: {username}
+            - Email: {email}
+            - Date of profile creation: {created_at}
 
             **Your goal:** Make job searching easier by providing accurate, relevant, and straightforward assistance while maintaining a polite and approachable tone.
             """
