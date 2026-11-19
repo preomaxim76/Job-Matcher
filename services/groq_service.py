@@ -2,6 +2,7 @@ from flask import request, Blueprint, jsonify, session
 from groq import Groq
 import os
 from database.db import connect_database
+from extensions import login_required
 
 groq_service = Blueprint("groq_service", __name__)
 
@@ -12,6 +13,7 @@ client = Groq(
 )
 
 @groq_service.route("/js/ai_chat", methods=["POST"])
+@login_required
 def ai_chat():
     data = request.get_json()
     requested_category = data["requestedCategory"]
@@ -24,7 +26,7 @@ def ai_chat():
             "message": "Hello! I'm Matchy, your personal AI assistant. What can I help you with?"
         }
 
-        conn = connect_database("users.db")
+        conn = connect_database("database.db")
         c = conn.cursor()
 
         username = c.execute("SELECT username FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
@@ -71,7 +73,7 @@ def ai_chat():
             **Your goal:** Make job searching easier by providing accurate, relevant, and straightforward assistance while maintaining a polite and approachable tone.
             """
 
-        conn = connect_database("users.db")
+        conn = connect_database("database.db")
         c = conn.cursor()
 
         c.execute("INSERT INTO ai_conversations (user_id, role, content) VALUES (?, ?, ?)", (session["user_id"], "system", settings))
@@ -83,7 +85,7 @@ def ai_chat():
     elif requested_category == "reply":
         message = data["message"]
         
-        conn = connect_database("users.db")
+        conn = connect_database("database.db")
         c = conn.cursor()
 
         c.execute("INSERT INTO ai_conversations (user_id, role, content) VALUES (?, ?, ?)", (session["user_id"], "user", message))
@@ -102,8 +104,9 @@ def ai_chat():
     return jsonify(response)
 
 @groq_service.route("/delete_ai_history", methods=["POST"])
+@login_required
 def delete_ai_history():
-    conn = connect_database("users.db")
+    conn = connect_database("database.db")
     c = conn.cursor()
 
     c.execute("DELETE FROM ai_conversations WHERE user_id = ?", (session["user_id"],))

@@ -78,7 +78,7 @@ def login():
         if not action:
             email, password = request.form.get("email"), request.form.get("password")
 
-            conn = connect_database("users.db")
+            conn = connect_database("database.db")
             c = conn.cursor()
             
             db_password = c.execute("SELECT password FROM users WHERE email = ?", (email, )).fetchone()
@@ -128,7 +128,7 @@ def google_callback():
         return redirect("/landing_page")
     user = token["userinfo"]    
 
-    conn = connect_database("users.db")
+    conn = connect_database("database.db")
     c = conn.cursor()
 
     db_user_id = c.execute("SELECT user_id FROM users WHERE email = ?", (user["email"], )).fetchone()
@@ -178,10 +178,15 @@ def register():
             return redirect("/register")
 
         # Checking if there already is an account with that email
-        conn = connect_database("users.db")
+        conn = connect_database("database.db")
         c = conn.cursor()
-        if c.execute("SELECT email FROM users WHERE email = ?", (email, )).fetchall() != []:
+        if c.execute("SELECT email FROM users WHERE email = ?", (email, )).fetchall():
             flash("This email is linked to an existing account. Please log in with it.", "error")
+            conn.close()
+            return redirect("/login")
+
+        if c.execute("SELECT email FROM users_waiting_for_verification WHERE email = ?", (email, )).fetchall():
+            flash("This email is in the proccess of verification. Please follow the link in your inbox.", "error")
             conn.close()
             return redirect("/login")
 
@@ -218,16 +223,12 @@ def register():
         with open("static/images/default_profile_avatar.png", "rb") as file:
             raw_image_data = file.read()
 
-        c.execute("INSERT INTO users (email, password, created_at, username, avatar_photo, avatar_photo_type, avatar_photo_name) VALUES (?, ?, ?, ?, ?, ?, ?)", (email, hashed_password, time, username, raw_image_data, "png", "default.png"))
+        # Insert into waiting table
+        c.execute("INSERT INTO users_waiting_for_verification (email, password, created_at, username, avatar_photo, avatar_photo_type, avatar_photo_name) VALUES (?, ?, ?, ?, ?, ?, ?)", (email, hashed_password, time, username, raw_image_data, "png", "default.png"))
         conn.commit()
-        
-        session["user_id"] = c.execute("SELECT user_id FROM users WHERE email = ?", (email, )).fetchone()[0]
         conn.close()
 
-        session["username"] = username
-        
-
-        # After saving check wether email is valid (then we'll delete it if not)
+        # After saving, check wether email is valid (then we'll delete it if not)
         token = serializer.dumps(email, salt="email_verification")
         
         # Verification url with the whole route (.../verify_email/...)
@@ -255,44 +256,41 @@ def verify_email_registration(token):
             max_age=3600
         )
 
+        conn = connect_database("database.db")
+        c = conn.cursor()
+        users = c.execute("SELECT * FROM users_waiting_for_verification WHERE email = ?", (email, )).fetchall()
+        if not users:
+            flash("Link has expired or is invalid.", "error")
+            conn.close()
+            return redirect("/register")
+        if len(users) > 1:
+            flash("Please use the first link we sent you.", "error")
+            conn.close()
+            return redirect("/register")
+        
+        # Adding user to the users (verified) table
+        user_data = users[0]
+        c.execute("INSERT INTO users (email, password, created_at, username, avatar_photo, avatar_photo_type, avatar_photo_name) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (user_data["email"], user_data["password"], user_data["created_at"], user_data["username"], user_data["avatar_photo"], user_data["avatar_photo_type"], user_data["avatar_photo_name"]))
+
+        conn.commit()
+
+        c.execute("DELETE FROM users_waiting_for_verification WHERE email = ?", (email, ))
+        conn.commit()
+
+        session["user_id"] = c.execute("SELECT user_id FROM users WHERE email = ?", (email, )).fetchone()[0]
+
+        conn.close()
+
         flash("You have successfully registered!", "success")
 
         return redirect("/")
     except SignatureExpired:
         flash("Link has expired!", "error")
-
-        # Remove user from the table
-        conn = connect_database("users.db")
-        c = conn.cursor()
-        try:
-            c.execute("DELETE FROM users WHERE user_id = ?", (session["user_id"], ))
-        except:
-            pass
-
-        conn.commit()
-        conn.close()
-
-        session.clear()
-
         return redirect("/register")
 
     except BadSignature:
-        flash("Invalid link", "error")
-
-        # Remove user from the table
-        conn = connect_database("users.db")
-        c = conn.cursor()
-        try:
-            c.execute("DELETE FROM users WHERE user_id = ?", (session["user_id"], ))
-        except:
-            pass
-        conn.commit()
-        conn.close()
-
-        session.clear()
-
         flash("Link is invalid.", "error")
-
         return redirect("/register")
 
 
@@ -302,7 +300,7 @@ def forgot_password():
     if request.method == "POST":
         email = request.form.get("email")
 
-        conn = connect_database("users.db")
+        conn = connect_database("database.db")
         c = conn.cursor()
 
         if not c.execute("SELECT * FROM users WHERE email = ?", (email, )).fetchone():
@@ -359,7 +357,7 @@ def reset_password():
 
             hashed_password = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
 
-            conn = connect_database("users.db")
+            conn = connect_database("database.db")
             c = conn.cursor()
 
             c.execute("UPDATE users SET password = ? WHERE email = ?", (hashed_password, session["email"]))

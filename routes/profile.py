@@ -22,7 +22,7 @@ def check_image_type(image_type):
 @profile.route("/get_avatar_image")
 @login_required
 def get_image():
-    conn = connect_database("users.db")
+    conn = connect_database("database.db")
     c = conn.cursor()
     blob_data = c.execute("SELECT avatar_photo FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
     file_type = c.execute("SELECT avatar_photo_type FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
@@ -30,7 +30,7 @@ def get_image():
     return Response(blob_data, mimetype=file_type)  
 
 def get_avatar_name():
-    conn = connect_database("users.db")
+    conn = connect_database("database.db")
     c = conn.cursor()
 
     name = c.execute("SELECT avatar_photo_name FROM users WHERE user_id = ?", (session["user_id"],)).fetchone()[0]
@@ -51,7 +51,7 @@ def verify_email_change(token):
         
         flash("Your email has been successfully changed!", "success")
 
-        conn = connect_database("users.db")
+        conn = connect_database("database.db")
         c = conn.cursor()
 
         c.execute("UPDATE users SET email = ? WHERE user_id = ?", (email, session["user_id"])) # Change email 
@@ -75,7 +75,7 @@ def verify_email_change(token):
 @profile.route("/settings")
 @login_required
 def settings():
-    conn = connect_database("users.db")
+    conn = connect_database("database.db")
     c = conn.cursor()
     username = c.execute("SELECT username FROM users WHERE user_id = ?", (session["user_id"], )).fetchone()[0]
     email = c.execute("SELECT email FROM users WHERE user_id = ?", (session["user_id"], )).fetchone()[0]
@@ -101,7 +101,7 @@ def change_profile_info():
     email = request.form.get("email")
     avatar = request.files.get("avatar_photo")
 
-    conn = connect_database("users.db")
+    conn = connect_database("database.db")
     c = conn.cursor()
 
     # Change username
@@ -129,12 +129,12 @@ def change_profile_info():
 
             else:
                 # Save image to db
-                conn = connect_database("users.db")
+                conn = connect_database("database.db")
                 c = conn.cursor()
 
                 blob_data = avatar.read()
 
-                c.execute("UPDATE users SET avatar_photo = ?, avatar_photo_type = ?, avatar_photo_name = ?", (blob_data, file_type, file_name))
+                c.execute("UPDATE users SET avatar_photo = ?, avatar_photo_type = ?, avatar_photo_name = ? WHERE user_id = ?", (blob_data, file_type, file_name, session["user_id"]))
                 conn.commit()
 
                 flash("Your avatar has been saved!", "success")
