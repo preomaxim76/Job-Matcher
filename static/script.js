@@ -31,13 +31,21 @@ else if (path.endsWith("/about"))
     document.querySelector(".about_path").classList.add("underline_nav_path");
 }
 
-// *Job search radio
-function checkRadioLabel(label) 
+// *Job search radio (job type)
+function checkRadioLabelJobType(label) 
 {
-    document.querySelectorAll(".radio_label").forEach(
+    document.querySelectorAll(".radio_label_job_type").forEach(
         element => element.classList.remove("radio_label_checked")
-    )
-    label.classList.add("radio_label_checked")
+    );
+    label.classList.add("radio_label_checked");
+}
+
+function checkRadioLabelContractType(label)
+{
+    document.querySelectorAll(".radio_label_contract_type").forEach(
+        element => element.classList.remove("radio_label_checked")
+    );
+    label.classList.add("radio_label_checked");
 }
 
 // *AI robot 
@@ -197,4 +205,46 @@ if (path.endsWith("/settings"))
         avatarName.textContent = avatarName.textContent.slice(0, 10) + "... . " + avatarName.textContent.slice(-3);
     }
     console.log(avatarNameLength)
+}
+
+// *Find Jobs Island
+
+// Add interactive search for location
+if (path.endsWith("/") || path.endsWith("/jobs"))
+{
+    const searchInput = document.getElementById("location_input");
+    const listItems = document.querySelectorAll(".location_suggestion");
+
+    searchInput.addEventListener("focus", function() {
+        document.querySelector(".location_suggestions").classList.remove("hidden");
+    });
+
+    listItems.forEach(item => {
+        item.addEventListener("mousedown", function() {
+            searchInput.value = item.textContent;
+        });
+    });
+
+    searchInput.addEventListener("blur", function() {
+        document.querySelector(".location_suggestions").classList.add("hidden");
+    });
+
+    searchInput.addEventListener("input", function () {
+        const input = this.value.toLowerCase();
+        console.log(input);
+
+        listItems.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            console.log(text)
+            if (text.includes(input))
+            {
+                item.style.display = "";
+            }
+            else
+            {
+                item.style.display = "none";
+            }
+        })
+    });
+
 }

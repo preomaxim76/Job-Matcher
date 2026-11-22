@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, flash
 from functools import wraps
 from dotenv import load_dotenv
 import os
@@ -7,6 +7,7 @@ from routes.auth import auth
 from routes.jobs import jobs
 from routes.profile import profile
 from services.groq_service import groq_service
+from services.matching import LOCATIONS
 
 from extensions import oauth, login_required
 
@@ -29,7 +30,7 @@ oauth.init_app(app)
 @app.route("/")
 @login_required
 def index():
-    return render_template("index.html", show_nav=True, show_groq=True)
+    return render_template("index.html", show_nav=True, show_groq=True, locations=LOCATIONS)
 
 @app.route("/landing_page")
 def landing_page():
