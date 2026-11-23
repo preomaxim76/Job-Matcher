@@ -31,22 +31,15 @@ else if (path.endsWith("/about"))
     document.querySelector(".about_path").classList.add("underline_nav_path");
 }
 
-// *Job search radio (job type)
-function checkRadioLabelJobType(label) 
+// *Job search radio 
+function checkRadioLabel(label) 
 {
-    document.querySelectorAll(".radio_label_job_type").forEach(
+    document.querySelectorAll(".radio_label").forEach(
         element => element.classList.remove("radio_label_checked")
     );
     label.classList.add("radio_label_checked");
 }
 
-function checkRadioLabelContractType(label)
-{
-    document.querySelectorAll(".radio_label_contract_type").forEach(
-        element => element.classList.remove("radio_label_checked")
-    );
-    label.classList.add("radio_label_checked");
-}
 
 // *AI robot 
 

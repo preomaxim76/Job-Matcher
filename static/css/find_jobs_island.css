@@ -107,6 +107,35 @@
     padding-left: 2%;
 }
 
+.salary_div {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5%
+}
+
+.salary_options_div {
+    display: flex;
+    flex-direction: column;
+}
+
+.salary_options {
+    width: 125px;
+    height: 25px;
+    border: solid 1px rgb(189, 187, 187);
+    border-radius: 5px;
+}
+
+.salary_options:active {
+    border: solid 1px #4F63F7
+}
+
+.salary_options_div label {
+    font-size: 120%;
+    margin-bottom: 8%
+}
+
 #submit_form {
     display: flex;
     justify-content: flex-end;

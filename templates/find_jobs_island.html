@@ -7,20 +7,20 @@
                 </div>
                 <div class="input_div">
                     <p>Skills</p>
-                    <input class="input_1 input_" name="skills" placeholder="Skills" autocomplete="off">
+                    <input class="input_1 input_" name="skills" placeholder="e.g. Python, JavaScript, C, etc..." autocomplete="off">
                 </div>
                 <div class="input_div">
                     <p>Contract type <span class="star">*</span></p>
                     <div class="radios">
-                        <label class="radio_label radio_label_contract_type" onclick="checkRadioLabelContractType(this)">
+                        <label class="radio_label" onclick="checkRadioLabel(this)">
                             <input name="contract_type" value="Any" type="radio" required>
                             Any
                         </label>
-                        <label class="radio_label radio_label_contract_type" onclick="checkRadioLabelContractType(this)">
+                        <label class="radio_label" onclick="checkRadioLabel(this)">
                             <input name="contract_type" value="Full-Time"  type="radio" required>
                             Full-Time
                         </label>
-                        <label class="radio_label radio_label_contract_type" onclick="checkRadioLabelContractType(this)">
+                        <label class="radio_label" onclick="checkRadioLabel(this)">
                             <input name="contract_type" value="Part-Time" type="radio" required>
                             Part-Time
                         </label>
@@ -29,44 +29,44 @@
             </div>
             <div class="row row2">
                 <div class="input_div">
-                    <p>Job Type <span class="star">*</span></p>
-                    <div class="radios">
-                        <label class="radio_label radio_label_job_type" onclick="checkRadioLabelJobType(this)">
-                            <input name="job_type" value="Any" type="radio" required>
-                            Any
-                        </label>
-                        <label class="radio_label radio_label_job_type" onclick="checkRadioLabelJobType(this)">
-                            <input name="job_type" value="Online" type="radio" required>
-                            Online
-                        </label>
-                        <label class="radio_label radio_label_job_type" onclick="checkRadioLabelJobType(this)">
-                            <input name="job_type" value="Offline" type="radio" required>
-                            Offline
-                        </label>
-                        <label class="radio_label radio_label_job_type" onclick="checkRadioLabelJobType(this)">
-                            <input name="job_type" value="Hybrid" type="radio" required>
-                            Hybrid
-                        </label>
-                    </div>
+                    <p>Company</p>
+                    <input class="input_2 input_" name="company" placeholder="e.g. Apple, Google, Facebook, etc...", autocomplete="off">
                 </div>
                 <div class="location_input_div input_div">
-                    <p>Location</p>
-                    <input id="location_input" class="input_2 input_" name="location" placeholder="e.g. New York, Moscow"  autocomplete="off">
+                    <p>Location <span class="star">*</span></p>
+                    <input id="location_input" class="input_2 input_" name="location" placeholder="e.g. United States, Germany"  autocomplete="off" required>
                     <li class="hidden location_suggestions">
                         {% for location in locations %}
                             <ul class="location_suggestion">{{ location }}</ul>
                         {% endfor %}
                     </li>
                 </div>
-                <div class="input_div">
-                    <p>Expected salary (per year)</p>
-                    <input class="input_2 input_" name="salary" placeholder="e.g. $50k - $100k"  autocomplete="off">
-                </div>
-                <div class="custom-checkbox">
-                    <input name="moving_ability" value="yes" type="checkbox">
-                    <div id="text">
-                        <h3>Ready to move</h3>
-                        <p>Open to jobs in other countries</p>
+                <div class="input_div salary_div">
+                    <div>
+                        <p>Min Salary</p>
+                        <input class="input_2 input_" name="min_salary" placeholder="e.g. 50 000"  autocomplete="off">
+                    </div>
+
+                    <div class="salary_options_div">
+                        <label for="currency">Currency:</label>
+                        <select class="salary_options" name="currency">
+                            <option value="USD">USD $</option>
+                            <option value="EUR">EUR €</option>
+                            <option value="GBP">GBP £</option>
+                            <option value="CAD">CAD $</option>
+                            <option value="AUD">AUD $</option>
+                            <option value="INR">INR ₹</option>
+                            <option value="BR">BRL R$</option>
+                            <option value="PLN">PLN zł</option>
+                        </select>
+                    </div>
+
+                    <div class="salary_options_div">
+                        <label for="time_period">Time period:</label>
+                        <select class="salary_options" name="time_period">
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
                     </div>
                 </div>
             </div>
