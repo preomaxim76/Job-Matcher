@@ -10,4 +10,16 @@
 
 {% block main %}
     {% include "find_jobs_island.html" %}
+    <section class="ads_results">
+        {% if ads %}
+            <h1>Results:</h1>
+            {% for ad in ads %}
+                <div class="ad">
+                    {{ ad }}
+                </div>
+            {% endfor %}
+        {% else %}
+                <p>Nothing found!</p>
+        {% endif %}
+    </section>
 {% endblock %}

@@ -1,73 +1,78 @@
 from flask import Blueprint, request, render_template, redirect, session, flash
 from extensions import login_required
-from services.matching import LOCATIONS, CURRENCIES
+from services.matching import LOCATIONS, CURRENCIES, get_ads
 
 jobs = Blueprint("jobs", __name__)
+
+ads_results = {}
 
 @jobs.route("/jobs", methods=["POST", "GET"])
 @login_required
 def jobs_page():
     if request.method == "POST":
-        job_category = request.form.get("job_category") # Required
-        if not job_category:
+        data = {}
+        data["job_category"] = request.form.get("job_category") # Required
+        if not data["job_category"]:
             flash("Job Category is required to proceed.", "error")
             return redirect("/jobs")
-        skills = request.form.get("skills") # Not Required
-        if not skills:
-            skills = None
+        data["skills"] = request.form.get("skills") # Not Required
+        if not data["skills"]:
+            data["skills"] = None
 
-        contract_type = request.form.get("contract_type") # Required
-        if not contract_type:
+        data["contract_type"] = request.form.get("contract_type") # Required
+        if not data["contract_type"]:
             flash("Contract Type is required to proceed.", "error")
             return redirect("/jobs")
-        if contract_type not in ["Any", "Full-Time", "Part-Time"]:
+        if data["contract_type"] not in ["Any", "Full-Time", "Part-Time"]:
             flash("Contract Type value is incorrect.", "error")
             return redirect("/jobs")
         
-        company = request.form.get("company") # Not Required
-        if not company:
-            company = None
+        data["company"] = request.form.get("company") # Not Required
+        if not data["company"]:
+            data["company"] = None
 
-        location = request.form.get("location") # Required
-        if not location:
+        data["location"] = request.form.get("location") # Required
+        if not data["location"]:
             flash("Location is required to proceed.", "error")
             return redirect("/jobs")
-        elif location not in LOCATIONS:
+        elif data["location"] not in LOCATIONS:
             flash("Location is not available. Please enter a valid one.", "error")
             return redirect("/jobs")
 
-        min_salary = request.form.get("min_salary") # Not Required
-        if not min_salary: 
-            min_salary = None
-            currency = None
-            time_period = None
+        data["min_salary"] = request.form.get("min_salary") # Not Required
+        if not data["min_salary"]: 
+            data["min_salary"] = None
+            data["currency"] = None
+            data["salary_time_period"] = None
         else:
-            currency = request.form.get("currency") # Required if min salary is not None
-            if not currency:
+            data["currency"] = request.form.get("currency") # Required if min salary is not None
+            if not data["currency"]:
                 flash("Currency is required to proceed.", "error")
                 return redirect("/jobs")
-            if currency not in CURRENCIES:
+            if data["currency"] not in CURRENCIES.values():
                 flash("Currency is invalid.", "error")
                 return redirect("/jobs")
 
-            time_period = request.form.get("time_period") # Required if min salary is not None
-            if not time_period:
+            data["salary_time_period"] = request.form.get("salary_time_period") # Required if min salary is not None
+            if not data["salary_time_period"]:
                 flash("Time period is required to proceed.", "error")
                 return redirect("/jobs")
 
         # FOR DEBUGGING
-        print("Job Category:", job_category)
-        print("Skills:", skills)
-        print("Contract Type:", contract_type)
-        print("Company:", company)
-        print("Location:", location)
-        print("Min Salary:", min_salary)
-        print("Currency:", currency)
-        print("Time Period:", time_period)
+        print("Job Category:", data["job_category"])
+        print("Skills:", data["skills"])
+        print("Contract Type:", data["contract_type"])
+        print("Company:", data["company"])
+        print("Location:", data["location"])
+        print("Min Salary:", data["min_salary"])
+        print("Currency:", data["currency"])
+        print("Time Period:", data["salary_time_period"])
+
+        ads_results["ads"] = get_ads(data)
 
         return redirect("/jobs") 
     else:
-        return render_template("find_jobs.html", show_nav=True, show_groq=True, locations=LOCATIONS)
+        return render_template("find_jobs.html", show_nav=True, show_groq=True, locations=LOCATIONS, ads=ads_results.get("ads"))
 
 @jobs.route("/saved_jobs")
 @login_required

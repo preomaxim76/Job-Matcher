@@ -47,37 +47,28 @@ CURRENCIES = {
 ADZUNA_API_KEY = environ["ADZUNA_API_KEY"]
 ADZUNA_APPLICATION_ID = environ["ADZUNA_APPLICATION_ID"]
 
-# Function to get suggestions for preferences (stored in preferences table)
-def get_ads_for_preferences():
-    conn = connect_database("database.db")
-    c = conn.cursor()
+def get_ads(data: dict):
+    job_category = data["job_category"]
+    skills = data["skills"]
+    contract_type = data["contract_type"]
+    company = data["company"]
+    location = data["location"]
+    min_salary = data["min_salary"]
+    currency = data["currency"]
+    salary_time_period = data["salary_time_period"]
 
-    preferences = c.execute("SELECT * FROM preferences WHERE user_id = ?", (session['user_id'],)).fetchone()
-
-    if not preferences:
-        return None
-
-    job_category = preferences["job_category"]
-    skills = preferences["skills"]
-    contract_type = preferences["contract_type"]
-    company = preferences["company"]
-    location = preferences["location"]
-    min_salary = preferences["min_salary"]
-    currency = preferences["currency"]
-    salary_time_period = preferences["salary_time_period"]
 
     country = LOCATIONS[location]
     page = 1
 
-    url = f"https://api.adzuna.com/v1/api/{country}/search/{page}"
+    url = f"https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
     
 
     parameters = {
         "app_id": ADZUNA_APPLICATION_ID,
         "app_key": ADZUNA_API_KEY,
         "results_per_page": 20,
-        "category": job_category,
-
+        "what_phrase": job_category,
     }
 
     if contract_type == "Any":
@@ -85,7 +76,7 @@ def get_ads_for_preferences():
     elif contract_type == "Full-Time":
         parameters["full_time"] = 1
     elif contract_type == "Part-Time":
-        parameters["part-time"] = 1
+        parameters["part_time"] = 1
 
     if skills:
         parameters["what_or"] = skills
@@ -94,7 +85,7 @@ def get_ads_for_preferences():
         parameters["company"] = company
 
     if min_salary:
-        r = requests.get(f"api.frankfurter.dev/v2/rate/{currency}/{CURRENCIES[LOCATIONS[location]]}")
+        r = requests.get(f"https://api.frankfurter.dev/v2/rate/{currency}/{CURRENCIES[LOCATIONS[location]]}")
         if r.status_code != 200:
             print(f"Request did not returnn 200. Reason: {r.reason}")
             raise requests.RequestException
@@ -110,6 +101,27 @@ def get_ads_for_preferences():
 
         parameters["salary_min"] = adzuna_min_salary
 
-    # TODO: Call adzuna
-    return # TODO: return adzuna output
+    print("Parameters:", parameters)
+    r = requests.get(url, params=parameters)
+    if r.status_code != 200:
+        print(f"Request did not return 200. Reason: {r.reason}. Returned: {r.status_code}")
+        raise requests.RequestException
+
+    results = r.json()["results"]
+    print(results)
+    return results
+
+# Function to get suggestions for preferences (stored in preferences table)
+def get_ads_for_preferences():
+    conn = connect_database("database.db")
+    c = conn.cursor()
+
+    preferences = c.execute("SELECT * FROM preferences WHERE user_id = ?", (session['user_id'],)).fetchone()
+
+    if not preferences:
+        return None
+
+    return get_ads(preferences)
+
+    
     
