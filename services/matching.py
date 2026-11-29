@@ -108,7 +108,6 @@ def get_ads(data: dict):
         raise requests.RequestException
 
     results = r.json()["results"]
-    print(results)
     return results
 
 # Function to get suggestions for preferences (stored in preferences table)
