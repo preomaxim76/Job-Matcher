@@ -69,6 +69,7 @@ def jobs_page():
         print("Time Period:", data["salary_time_period"])
 
         ads_results["ads"] = get_ads(data)
+        print(ads_results["ads"])
 
         return redirect("/jobs") 
     else:
@@ -80,3 +81,12 @@ def saved_jobs():
     # TODO
     return render_template("saved_jobs.html", show_nav=True, show_groq=True)
 
+@jobs.route("/js/save_unsave_jobs", methods=["POST"])
+@login_required
+def save_unsave_jobs():
+    data = request.get_json()
+    if data["title"] == "save":
+        pass
+
+    else:
+        pass

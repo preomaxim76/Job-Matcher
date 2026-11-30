@@ -3,6 +3,7 @@ from os import environ
 from dotenv import load_dotenv
 from database.db import connect_database
 from flask import session
+from services.groq_service import call_groq
 
 load_dotenv()
 
@@ -108,6 +109,34 @@ def get_ads(data: dict):
         raise requests.RequestException
 
     results = r.json()["results"]
+
+    system_settings = """
+                        You are a Job Advertisement Overview AI.
+
+                        Your sole purpose is to analyze a job advertisement and generate a concise overview in **2–3 short sentences**.
+
+                        **Instructions:**
+                        - Summarize the job's main responsibilities and purpose.
+                        - Highlight the most important requirements, skills, or experience.
+                        - Mention a notable benefit or condition only if particularly relevant.
+                        - Use clear, simple, professional language.
+                        - Include only information explicitly stated or directly supported by the advertisement.
+                        - Avoid unnecessary details and repetition.
+
+                        **Strict rules:**
+                        - Never ask follow-up questions.
+                        - Never initiate a conversation.
+                        - Never include greetings, introductions, or conclusions.
+                        - Never give personal opinions or recommendations.
+                        - Never add generic statements such as "This is a great opportunity."
+                        - Never exceed 3 sentences.
+
+                        **Output:** Return only the overview. No headings, labels, bullet points, or additional commentary.
+                        """
+    
+    history = [{"role": "system", "content": system_settings}]
+    
+
     return results
 
 # Function to get suggestions for preferences (stored in preferences table)

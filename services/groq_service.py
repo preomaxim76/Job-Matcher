@@ -12,6 +12,13 @@ client = Groq(
     api_key=os.environ.get("GROQ_API_KEY")
 )
 
+def call_groq(history):
+    response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=history).choices[0].message.content
+
+    return response
+
 @groq_service.route("/js/ai_chat", methods=["POST"])
 @login_required
 def ai_chat():
@@ -93,9 +100,7 @@ def ai_chat():
 
         history = [dict(obj) for obj in c.execute("SELECT role, content FROM ai_conversations WHERE user_id = ?", (session["user_id"],)).fetchall()]
         
-        response = client.chat.completions.create(
-            model="openai/gpt-oss-20b",
-            messages=history).choices[0].message.content
+        response = call_groq(history)
         
         c.execute("INSERT INTO ai_conversations (user_id, role, content) VALUES (?, ?, ?)", (session["user_id"], "assistant", response))
         conn.commit()

@@ -241,3 +241,30 @@ if (path.endsWith("/") || path.endsWith("/jobs"))
     });
 
 }
+
+// *Find jobs
+
+async function saveUnsave(element)
+{
+    element.src = "/static/images/saved.png"; // Changed icon
+    const payload = { title: 'save', body: '' };
+
+    try {
+        const response = await fetch("/js/save_unsave_jobs", {
+            method: 'POST',
+            headers: {
+                'Content Type': 'application/json',
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok)
+        {
+            throw new Error(`HTTP error. Status: ${response.status}`);
+        }
+    } 
+    catch (error)
+    {
+        console.error("Error:", error)
+    }
+}
