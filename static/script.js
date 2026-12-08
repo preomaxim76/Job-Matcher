@@ -224,7 +224,6 @@ if (path.endsWith("/") || path.endsWith("/jobs"))
 
     searchInput.addEventListener("input", function () {
         const input = this.value.toLowerCase();
-        console.log(input);
 
         listItems.forEach(item => {
             const text = item.textContent.toLowerCase();
@@ -243,17 +242,30 @@ if (path.endsWith("/") || path.endsWith("/jobs"))
 }
 
 // *Find jobs
-
 async function saveUnsave(element)
-{
-    element.src = "/static/images/saved.png"; // Changed icon
-    const payload = { title: 'save', body: '' };
+{   
+    let payload;
+    let elementSrc;
+    
+    if (element.src.endsWith("saved.png"))
+    {
+        elementSrc = "/static/images/save.png"; // Change icon to usual 
+        payload = { title: 'unsave', body: element.getAttribute("name") };
+    }   
+    else
+    {
+        elementSrc = "/static/images/saved.png"; // Changed icon to save
+        payload = { title: 'save', body: element.getAttribute("name") };
+    }
+
+    console.log(payload);
+    
 
     try {
         const response = await fetch("/js/save_unsave_jobs", {
             method: 'POST',
             headers: {
-                'Content Type': 'application/json',
+                'Content-Type': 'application/json',
             },
             body: JSON.stringify(payload)
         });
@@ -262,9 +274,16 @@ async function saveUnsave(element)
         {
             throw new Error(`HTTP error. Status: ${response.status}`);
         }
+
+        if (response[0] == "Error")
+        {
+            throw new Error("Error: #TODO: Add description.");
+        }
     } 
     catch (error)
     {
         console.error("Error:", error)
     }
+
+    element.src = elementSrc;
 }

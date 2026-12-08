@@ -1,6 +1,7 @@
 from flask import Blueprint, request, render_template, redirect, session, flash
 from extensions import login_required
 from services.matching import LOCATIONS, CURRENCIES, get_ads
+from database.db import connect_database
 
 jobs = Blueprint("jobs", __name__)
 
@@ -69,7 +70,6 @@ def jobs_page():
         print("Time Period:", data["salary_time_period"])
 
         ads_results["ads"] = get_ads(data)
-        print(ads_results["ads"])
 
         return redirect("/jobs") 
     else:
@@ -85,8 +85,27 @@ def saved_jobs():
 @login_required
 def save_unsave_jobs():
     data = request.get_json()
+    job_id = data["body"]
     if data["title"] == "save":
-        pass
+        for ad in ads_results["ads"]:
+            if ad["id"] == job_id:
+                conn = connect_database("database.db")
+                c = conn.cursor()
 
+                c.execute("INSERT INTO saved_jobs_ads VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", 
+                          (session["user_id"], ad["id"], ad["title"], ad.get("company", {}).get("display_name"), ad["location"]["display_name"], ad.get("contract_time"), ad.get("description"), ad.get("salary_min"), ad.get("salary_is_predicted"), ad.get("created_at"), ad.get("redirect_url")))
+                conn.commit()
+                conn.close()
+
+                return "OK"
     else:
-        pass
+        for ad in ads_results["ads"]:
+            if ad["id"] == job_id:
+                conn = connect_database("database.db")
+                c = conn.cursor()
+
+                c.execute("DELETE FROM saved_jobs_ads WHERE user_id = ? AND ad_id = ?", (session["user_id"], ad["id"]))
+                conn.commit()
+                conn.close()
+
+                return "OK"

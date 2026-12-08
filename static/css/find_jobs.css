@@ -153,3 +153,12 @@ main {
     margin-right: 5%;
     margin-top: 5%
 }
+
+.no_results img {
+    width: 50%;
+    height: auto;
+}
+
+.no_results {
+    margin-bottom: 5%
+}
