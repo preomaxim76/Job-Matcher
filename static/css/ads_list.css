@@ -1,0 +1,150 @@
+.ads {
+    display: flex;
+    justify-content: left;
+    gap: 2.5%;
+    padding-left: 2.5%;
+    background-color: rgb(245, 250, 255);
+    margin-top: 1%;
+    padding-top: 1%
+}
+
+.filters {
+    width: 270px;
+    border: 2px solid rgb(242, 242, 242);
+    border-radius: 5px;
+    background-color: white;
+}
+
+.filters_top {
+    display: flex;
+    align-items: center;
+}
+
+.sort-filter {
+    display: flex;
+    flex-direction: column;
+} 
+
+.ad {
+    border: 2px solid rgb(235, 235, 235);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: row;
+    width: 1475px;
+    margin-bottom: 2%;
+    background-color: white;
+    gap: 2%
+}
+
+.ad h2 {
+    font-family: Georgia, 'Times New Roman', Times, serif
+}
+
+.ad:hover {
+    box-shadow: 2.5px 2px #4F63F7;
+    
+}
+
+.left_half {
+    display: flex;
+    flex-direction: column;
+    margin-left: 2.5%;
+}
+
+.company_name {
+    margin-top: -2%;
+    font-size: 130%
+}
+
+.location_icon {
+    width: 20px;
+    height: auto
+    
+}
+
+.vertical_line {
+    border-right: solid 2px;
+    height: 225px;
+    margin-top: 2%
+}
+
+.right_half {
+    display: flex;
+    flex-direction: column;
+}
+
+.right_half_top {
+    display: flex;
+    flex-direction: row;
+}
+
+.salary_post_time {
+    display: flex;
+    flex-direction: column;
+}
+
+.right_half_salary_div {
+    display: flex;
+    align-items: center;
+    gap: 1%
+}
+
+.money_icon {
+    width: 5%;
+    height: auto
+}
+
+.posted_at {
+    font-size: 110%;
+    font-family: 'Courier New', Courier, monospace;
+    margin-top: -2%
+}
+
+.save_and_view_details {
+    display: flex;
+    flex-direction: column;
+    width: 200px;
+    
+}
+
+.location_and_job_type {
+    display: flex;
+    flex-direction: row;
+    gap: 2.5%;
+    align-items: center;
+    font-size: 110%;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif
+}
+
+.location_and_icon {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px
+}
+
+.ad_description {
+    width: 800px;
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif
+}
+
+.right_half_bottom {
+
+}
+
+.save_job_icon {
+    width: 20%;
+    height: auto;
+    margin-left: auto;
+    margin-right: 5%;
+    margin-top: 5%
+}
+
+.no_results img {
+    width: 50%;
+    height: auto;
+}
+
+.no_results {
+    margin-bottom: 5%
+}

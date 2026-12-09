@@ -75,11 +75,22 @@ def jobs_page():
     else:
         return render_template("find_jobs.html", show_nav=True, show_groq=True, locations=LOCATIONS, ads=ads_results.get("ads"))
 
-@jobs.route("/saved_jobs")
+@jobs.route("/saved_jobs", methods=["POST", "GET"])
 @login_required
 def saved_jobs():
-    # TODO
-    return render_template("saved_jobs.html", show_nav=True, show_groq=True)
+    if request.method == "POST":
+        pass
+    else:
+        conn = connect_database("database.db")
+        c = conn.cursor()
+        
+        saved_ads = c.execute("SELECT * FROM saved_jobs_ads WHERE user_id = ?", (session["user_id"], )).fetchall()
+
+        for ad in saved_ads:
+            print(ad)
+            print(ad["contract_time"])
+        
+        return render_template("saved_jobs.html", show_nav=True, show_groq=True, ads=saved_ads)
 
 @jobs.route("/js/save_unsave_jobs", methods=["POST"])
 @login_required

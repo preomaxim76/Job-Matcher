@@ -1,0 +1,98 @@
+<div class="ads">
+            <section class="filters">
+                <div class="filters_top">
+                    <div>
+                        <img>
+                        <h2>Filters</h2>
+                    </div>
+                    <a>Clear All</a>
+                </div>
+                <form action="" method="POST">
+                    <section class="filter sort-filter">
+                        <h3>Sort By</h3>
+                        <div>
+                            <input id="high_salary" type="radio" name="sort">
+                            <label for="high_salary">Salary (from highest)</label>
+                            
+                        </div>
+
+                        <div>
+                            <input id="low_salary" type="radio" name="sort">
+                            <label for="low_salary">Salary (from lowest)</label>
+                            
+                        </div>
+
+                        <div>
+                            <input id="recent" type="radio" name="sort">
+                            <label for="recent">Most Recent</label>
+                            
+                        </div>
+                    </section>
+                </form>
+            </section>
+            <section class="ads_results">   
+                {% if ads %}
+                    {% for ad in ads %}
+                        <div class="ad">
+                            <div class="left_half">
+                                <h2 class="job-title" title="Job Name">{{ ad["title"] }}</h2>
+                                <p class="company_name" title="Company Name">{{ ad["company"]["display_name"] }}</p>
+                                <div class="location_and_job_type">
+                                    <div class="location_and_icon">
+                                        <img class="location_icon" src="/static/images/location.png">
+                                        <p title="Location">{{ ad["location"]["display_name"] }}</p>
+                                    </div>
+                                    {% if ad["contract_time"] %}
+                                        <p>&middot</p>
+                                    {% endif %}
+                                    {% if ad["contract_time"] == "full_time" %}
+                                        <p title="Contract Time">Full-Time</p>
+                                    {% elif ad["contract_time"] == "part_time" %}
+                                        <p title="Contract Time">Part-Time</p>
+                                    {% endif %}
+                                </div>
+                                <p class="ad_description">{{ ad["description"]}}</p>
+
+                            </div>
+
+                            <div class="vertical_line"></div>
+
+                            <div class="right_half">
+                                <div class="right_half_top">
+                                    <div class="salary_post_time">
+                                        <div class="right_half_salary_div">
+                                            {% if ad["salary_is_predicted"] %}
+                                                <img title="Predicted" class="money_icon" src="/static/images/predicted_salary.png">
+                                            {% else %}
+                                                <img title="From the source" class="money_icon" src="/static/images/dollar.png">
+                                            {% endif %}
+                                            
+                                            <h3>${{ ad["salary_min"] }} - ${{ ad["salary_max"] }} / year</h3>
+                                        </div>
+                                        {% if ad["created"] is not none %}
+                                            <p class="posted_at">Posted at: {{ ad["created"][:10] }}</p>
+                                        {% else %}
+                                            <p class="posted_at">Posted at: N/A</p>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="save_and_view_details">
+                                        <img name="{{ ad['id'] }}" class="save_job_icon" src="/static/images/save.png" onclick="saveUnsave(this)">
+                                        <a target="_blank" href="{{ ad['redirect_url']}}"><p>View Details</p></a>
+                                    </div>
+                                </div>
+
+                                <div class="right_half_bottom">
+                                    
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no_results">
+                        <img alt="No Jobs Found" src="/static/images/no_jobs_found.png">
+                    </div>
+                {% endif %}
+            </section>
+        </div>

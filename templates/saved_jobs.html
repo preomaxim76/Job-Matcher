@@ -5,9 +5,11 @@
 {% endblock %}
 
 {% block page_css %}
-    <link rel="stylesheet" href="">
+    <link rel="stylesheet" href="/static/css/ads_list.css">
 {% endblock %}
 
 {% block main %}
-
+    {% if saved_ads is not none %}
+        {% include "ads_list.html" %}
+    {% endif %}
 {% endblock %}
